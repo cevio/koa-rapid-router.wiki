@@ -55,3 +55,33 @@ for (let i = 0; i < 10000; i++) {
 | **test:fast** | `fastify` | 1.96 ms | 49324 | **7 MB** |
 | **test:rapid** | `koa + koa-rapid-router` | 2.17 ms | 44828.8 | 6.37 MB |
 | **test:http** | `http + koa-rapid-router` | **1.64 ms** | **58911.2** | 5.95 MB |
+
+从数据上得出结论，`koa-router`在有10000个路由的时候，它的性能超级低下，只能达到平均的`394.25`，意思就是每秒只能处理394.25个请求，多来就不行。而`koa + koa-rapid-router`则处理到了44828.8个。同样是使用`KOA`模型，差距很明显。我做了写分析，主要是`koa-router`内部循环比较多导致的。在10000个请求循环过程中，效率非常低下。而我们如何做到达到44828.8的性能，主要我们在内存中维护了一份静态路由列表，能让程序以最快的速度找到我们需要的callback。
+
+对比`fastify`，可以看出，`KOA`本身性能的问题很大。
+
+大家一定会问，对比静态路由`Koa-router`肯定没有优势，那么我们来对比动态路由。
+
+## 动态路由对比
+
+我们写入如下代码
+
+```javascript
+router.get('/zzz/{a:number}', async (ctx) => ctx.body = 'ok');
+vrouter.get('/zzz/{a:number}', (res) => res.end('ok'));
+route_2.get('/interface/api/zzz/:a(\\d+)', async (ctx) => ctx.body = 'ok');
+fastify.get('/interface/api/zzz/:a', (request, reply) => reply.send('ok'));
+```
+
+我们将这段代码加入到10000个静态路由代码的后面，修正测试的路径，我们得到如下数据：
+
+![koa-rapid-router:dynamic](https://github.com/cevio/koa-rapid-router/raw/master/preview/performance-dynamic.png)
+
+*Results*
+
+| command | architecture | Latency | Req/Sec | Bytes/Sec |
+| :-----: | :----------: | :-----: | :-----: | :-------: |
+| **test:koa** | `koa + koa-router` | 220.29 ms | 441.75 | 62.7 kB |
+| **test:fast** | `fastify` | 1.9 ms | 50988.65 | **7.24 MB** |
+| **test:rapid** | `koa + koa-rapid-router` | 2.32 ms | 41961.6 | 5.96 MB |
+| **test:http** | `http + koa-rapid-router` | **1.82 ms** | **53160.8** | 5.37 MB |
