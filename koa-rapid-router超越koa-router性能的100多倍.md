@@ -1,3 +1,5 @@
+# 对比
+
 如果使用nodejs来搭建Service服务，那么我们首选`express`或者`koa`，而`fastify`告诉我们一个数据：
 
 | Framework          | Version                    | Router?      |  Requests/sec |
@@ -11,3 +13,9 @@
 | `http.Server`      | 10.15.2	                  | &#10007;     | 71,768        |
 
 从数据中可以看出，`Koa`的性能远大于`express`。当然，它的测试基于简单的单路由测试。不过由此我们可以看到`fastify`的性能远大于`Koa`。相信使用过`fastify`的小伙伴都会对它的性能速度感到惊讶。其实原理很简单，就是请求的URL快速匹配Callback。如何做到，理论上也很简单，就是找寻它的最短路径来匹配。所以一般能够快速匹配的，都是通过空间换时间的方式来达到效果。
+
+这里，我还想告诉大家一点，`fastify`并不是最快的。
+
+## 主角
+
+今天的主角就是[koa-rapid-router](https://github.com/cevio/koa-rapid-router)。为什么我们会以`KOA`打头呢？因为这篇文章目的其实是与`koa-router`的比较，而不是`fastify`。而此路由架构，也是为了在使用`KOA`的时候能够接近`fastify`的性能（经过测试，没有超过`fastify`，`KOA`本身写的性能也有问题）。
