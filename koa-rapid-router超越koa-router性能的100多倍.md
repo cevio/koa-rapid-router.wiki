@@ -56,7 +56,7 @@ for (let i = 0; i < 10000; i++) {
 | **test:rapid** | `koa + koa-rapid-router` | 2.17 ms | 44828.8 | 6.37 MB |
 | **test:http** | `http + koa-rapid-router` | **1.64 ms** | **58911.2** | 5.95 MB |
 
-从数据上得出结论，`koa-router`在有10000个路由的时候，它的性能超级低下，只能达到平均的`394.25`，意思就是每秒只能处理394.25个请求，多来就不行。而`koa + koa-rapid-router`则处理到了44828.8个。同样是使用`KOA`模型，差距很明显。我做了写分析，主要是`koa-router`内部循环比较多导致的。在10000个请求循环过程中，效率非常低下。而我们如何做到达到44828.8的性能，主要我们在内存中维护了一份静态路由列表，能让程序以最快的速度找到我们需要的callback。
+从数据上得出结论，`koa-router`在有10000个路由的时候，它的性能超级低下，只能达到平均的`394.25`，意思就是每秒只能处理394.25个请求，多来就不行。而`koa + koa-rapid-router`则处理到了44828.8个。同样是使用`KOA`模型，差距很明显。我做了分析，主要是`koa-router`内部循环比较多导致的。在10000个请求循环过程中，效率非常低下。而我们如何做到达到44828.8的性能，主要我们在内存中维护了一份静态路由列表，能让程序以最快的速度找到我们需要的callback。
 
 对比`fastify`，可以看出，`KOA`本身性能的问题很大。
 
@@ -89,3 +89,9 @@ fastify.get('/interface/api/zzz/:a', (request, reply) => reply.send('ok'));
 动态路由的对比从一定程度上可以看出`koa-router`的糟糕之处，不论是静态路由还是动态路由，它都基本稳定在400左右的qps。而`koa + koa-rapid-router`稍有下降，`fastify`一如既往的稳定。但是从`http + koa-rapid-router`模型上看，rapid完全超越`fastify`。`koa + koa-rapid-router`与`koa + koa-router`对比，性能大概是100倍的样子。如果我们可以这样认定，如果我们需要高并发，但是还是使用`koa`的生态的话，`koa + koa-rapid-router`是最佳选择。如果我们完全追求性能，不考虑生态的话，那么`fastify`首选。
 
 有人会问，那么为什么`http + koa-rapid-router`不使用，它可是比`fastify`更快的路由？那是因为，`http + koa-rapid-router`需要单独建立生态，暂时无法做到大规模使用，也许到最后，我们可以用上新的基于`koa-rapid-router`的企业级服务架构。这也是我正在思考的。
+
+## 结尾
+
+我们所造的轮子的性能是不可能超越`http`模块的性能，我们只能无限接近它。这就像光速的道理一样，只能接近，无法等于。高性能架构主要还是在于理念模型，跟数学息息相关。
+
+项目开源在 [https://github.com/cevio/koa-rapid-router](https://github.com/cevio/koa-rapid-router) 有兴趣的小伙伴关注下，谢谢。
