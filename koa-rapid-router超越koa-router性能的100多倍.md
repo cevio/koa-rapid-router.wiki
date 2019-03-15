@@ -85,3 +85,7 @@ fastify.get('/interface/api/zzz/:a', (request, reply) => reply.send('ok'));
 | **test:fast** | `fastify` | 1.9 ms | 50988.65 | **7.24 MB** |
 | **test:rapid** | `koa + koa-rapid-router` | 2.32 ms | 41961.6 | 5.96 MB |
 | **test:http** | `http + koa-rapid-router` | **1.82 ms** | **53160.8** | 5.37 MB |
+
+动态路由的对比从一定程度上可以看出`koa-router`的糟糕之处，不论是静态路由还是动态路由，它都基本稳定在400左右的qps。而`koa + koa-rapid-router`稍有下降，`fastify`一如既往的稳定。但是从`http + koa-rapid-router`模型上看，rapid完全超越`fastify`。`koa + koa-rapid-router`与`koa + koa-router`对比，性能大概是100倍的样子。如果我们可以这样认定，如果我们需要高并发，但是还是使用`koa`的生态的话，`koa + koa-rapid-router`是最佳选择。如果我们完全追求性能，不考虑生态的话，那么`fastify`首选。
+
+有人会问，那么为什么`http + koa-rapid-router`不使用，它可是比`fastify`更快的路由？那是因为，`http + koa-rapid-router`需要单独建立生态，暂时无法做到大规模使用，也许到最后，我们可以用上新的基于`koa-rapid-router`的企业级服务架构。这也是我正在思考的。
